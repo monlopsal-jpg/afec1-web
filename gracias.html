@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mensaje enviado · AFEC1</title>
+<style>
+  :root { --verde: #4CAF50; --verde-oscuro: #2E7D32; --verde-footer: #1B5E20; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Roboto, 'Segoe UI', system-ui, -apple-system, sans-serif; color: #263238; background: #fff; line-height: 1.65; }
+  header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #E8F5E9; z-index: 50; }
+  .nav { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; }
+  .logo { font-weight: 800; font-size: 18px; color: var(--verde-oscuro); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .volver { color: var(--verde-oscuro); text-decoration: none; font-weight: 700; font-size: 14px; background: #E8F5E9; padding: 8px 14px; border-radius: 999px; }
+  .hero { background: linear-gradient(135deg, var(--verde) 0%, var(--verde-oscuro) 100%); color: #fff; padding: 44px 20px; text-align: center; }
+  .hero h1 { font-size: 26px; }
+  .hero p { opacity: 0.92; margin-top: 6px; font-size: 14px; }
+  main { max-width: 860px; margin: 0 auto; padding: 36px 20px; text-align: center; }
+  .datos { background: #E8F5E9; border: 1px solid #C8E6C9; border-radius: 14px; padding: 20px 24px; font-size: 15px; }
+  .datos a { color: var(--verde-oscuro); font-weight: 700; }
+  main p { font-size: 15px; color: #37474F; }
+  footer { background: var(--verde-footer); color: rgba(255,255,255,0.85); padding: 40px 20px; margin-top: 48px; }
+  .footer-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  footer a { color: rgba(255,255,255,0.85); text-decoration: none; margin-left: 22px; }
+  footer a:hover { color: #fff; }
+  @media (max-width: 640px) { .footer-inner { flex-direction: column; } footer a { margin: 6px 12px 0 0; } }
+</style>
+</head>
+<body>
+<header>
+  <nav class="nav">
+    <a class="logo" href="index.html"><span>🌱</span> AFEC1</a>
+    <a class="volver" href="index.html">← Volver a la página principal</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>¡Mensaje enviado!</h1>
+  <p>Gracias por escribir a AFEC1.</p>
+</div>
+
+<main>
+  <div class="datos">
+    Hemos recibido tu mensaje y te responderemos lo antes posible en el correo que nos has indicado.
+  </div>
+  <p style="margin-top:26px;">Si quieres seguir conociendo AFEC1, vuelve a la página principal cuando quieras.</p>
+  <p style="margin-top:18px;"><a class="volver" href="index.html">← Volver a la página principal</a></p>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>🌱 <strong>AFEC1</strong> — Aprende, ahorra, decide, invierte.</div>
+    <div>
+      <a href="app/">La app</a>
+      <a href="privacidad.html">Privacidad</a>
+      <a href="condiciones.html">Condiciones</a>
+      <a href="aviso-legal.html">Aviso Legal</a>
+      <a href="eliminar-datos.html">Eliminar datos</a>
+      <a href="mailto:info@afec1.es">Contacto</a>
+    </div>
+  </div>
+</footer>
+<!-- Cloudflare Web Analytics: estadisticas anonimas sin cookies (23-11-26) -->
+<script>
+// Contador solo en la web real: las copias locales (file://) NO cuentan,
+// para que las pruebas propias no ensucien las visitas de verdad.
+(function () {
+  if (!/^(www\.)?afec1\.es$/.test(location.hostname)) return;
+  var s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', '{"token": "d317f71c030a409cb2e9372ed9cc18bd"}');
+  document.body.appendChild(s);
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
