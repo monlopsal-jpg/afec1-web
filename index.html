@@ -502,6 +502,9 @@
   .contacto-form .btn { align-self: center; margin-top: 4px; }
   .contacto-nota { font-size: 13px; color: #90A4AE; text-align: center; margin-top: 2px; }
   .contacto-nota a { color: var(--verde-oscuro); font-weight: 700; }
+  .contacto-error { font-size: 13px; color: #C62828; text-align: center; margin-top: 2px; }
+  .contacto-error a { color: var(--verde-oscuro); font-weight: 700; }
+  .contacto-form .btn:disabled { opacity: 0.7; cursor: wait; }
   @media (max-width: 640px) { .contacto-card { padding: 36px 22px; } }
 
   /* Footer */
@@ -971,7 +974,7 @@
           <textarea id="c-mensaje" name="mensaje" rows="5" placeholder="Cuéntanos en qué podemos ayudarte" required></textarea>
         </div>
         <button class="btn btn-primary" type="submit">✉️ Enviar mensaje</button>
-        <p class="contacto-nota">Al pulsar enviar verás una comprobación rápida de «no soy un robot» para bloquear el spam. También puedes escribirnos directamente a <a href="mailto:info@afec1.es">info@afec1.es</a>.</p>
+        <p class="contacto-nota">Al pulsar enviar, el botón cambiará a «Enviando…» mientras sale tu mensaje (tarda unos segundos en llegar). También puedes escribirnos directamente a <a href="mailto:info@afec1.es">info@afec1.es</a>.</p>
       </form>
     </div>
   </div>
@@ -1138,6 +1141,52 @@
       var t = document.querySelector('#que-es .modulo[data-detalle="' + clave + '"]');
       if (t) t.classList.add('activa');
     }
+  })();
+
+  // Formulario de contacto por AJAX (11-12-26): el envio normal de FormSubmit tarda
+  // 70-90 s y ensena una pagina de captcha que confunde («no me deja enviar»).
+  // Con AJAX el boton dice «Enviando…» y redirigimos nosotros a gracias.html.
+  (function () {
+    var form = document.querySelector('.contacto-form');
+    if (!form) return;
+    var btn = form.querySelector('button[type="submit"]');
+    var textoBtn = btn ? btn.textContent : '';
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+      var g = function (id) { var el = form.querySelector(id); return el ? el.value : ''; };
+      var datos = {
+        nombre: g('#c-nombre'),
+        email: g('#c-email'),
+        mensaje: g('#c-mensaje'),
+        _subject: 'Nuevo mensaje desde la web afec1.es',
+        _captcha: 'false',
+        _honey: ''
+      };
+      var controlador = new AbortController();
+      var reloj = setTimeout(function () { controlador.abort(); }, 180000);
+      fetch('https://formsubmit.co/ajax/info@afec1.es', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(datos),
+        signal: controlador.signal
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        clearTimeout(reloj);
+        if (j && j.success === 'true') { window.location.href = 'gracias.html'; return; }
+        throw new Error(j && j.message ? j.message : 'fallo');
+      }).catch(function () {
+        clearTimeout(reloj);
+        if (btn) { btn.disabled = false; btn.textContent = textoBtn; }
+        var err = document.getElementById('contactoError');
+        if (!err) {
+          err = document.createElement('p');
+          err.id = 'contactoError';
+          err.className = 'contacto-error';
+          form.appendChild(err);
+        }
+        err.innerHTML = 'No se pudo enviar (puede ser un corte momentáneo). Inténtalo de nuevo o escríbenos a <a href="mailto:info@afec1.es">info@afec1.es</a>.';
+      });
+    });
   })();
 </script>
 
