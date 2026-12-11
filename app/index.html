@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFEC1 — La app llega muy pronto</title>
+<title>AFEC1 — La app aún no está lista</title>
 <style>
   body {
     font-family: Roboto, 'Segoe UI', system-ui, sans-serif;
@@ -27,7 +27,55 @@
   .ico { font-size: 3rem; margin-bottom: 16px; }
   h1 { color: #2E7D32; font-size: 1.6rem; margin: 0 0 12px; }
   p { color: #616161; line-height: 1.6; margin: 0 0 26px; }
-  a {
+  .aviso-form { display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; }
+  .aviso-form label { font-size: 0.95rem; color: #616161; line-height: 1.5; }
+  .aviso-form input[type="email"] {
+    font-size: 1rem;
+    padding: 13px 16px;
+    border: 1px solid #C8E6C9;
+    border-radius: 28px;
+    outline: none;
+    text-align: center;
+    font-family: inherit;
+  }
+  .aviso-form input[type="email"]:focus { border-color: #4CAF50; }
+  .aviso-form button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    font-weight: 600;
+    font-size: 1rem;
+    font-family: inherit;
+    padding: 13px 30px;
+    border-radius: 28px;
+    cursor: pointer;
+  }
+  .aviso-form button:hover { background: #2E7D32; }
+  .aviso-form button:disabled { background: #A5D6A7; cursor: default; }
+  .nota { font-size: 0.85rem; color: #9E9E9E; line-height: 1.5; margin: 0 0 26px; }
+  .nota a { color: #4CAF50; text-decoration: none; font-weight: 600; }
+  .aviso-ok {
+    display: none;
+    background: #E8F5E9;
+    color: #2E7D32;
+    border-radius: 12px;
+    padding: 16px 18px;
+    line-height: 1.5;
+    margin: 0 0 26px;
+    font-weight: 600;
+  }
+  .aviso-error {
+    display: none;
+    background: #FFF3E0;
+    color: #E65100;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0 0 26px;
+  }
+  .aviso-error a { color: #E65100; }
+  a.volver {
     display: inline-block;
     background: #4CAF50;
     color: white;
@@ -36,15 +84,75 @@
     padding: 13px 30px;
     border-radius: 28px;
   }
-  a:hover { background: #2E7D32; }
+  a.volver:hover { background: #2E7D32; }
 </style>
 </head>
 <body>
   <div class="card">
     <div class="ico">🌱</div>
-    <h1>La app llega muy pronto</h1>
-    <p>Estamos dándole los últimos toques para que esté a la altura de las familias y los colegios. Mientras llega, vuelve a la portada y echa un ojo a los vídeos. ¡Gracias por tu curiosidad!</p>
-    <a href="../index.html">← Volver a la web</a>
+    <h1>La app aún no está lista</h1>
+    <p>Estamos terminándola para que llegue en las mejores condiciones a familias y colegios.</p>
+    <form class="aviso-form" id="formAviso" action="https://formsubmit.co/info@afec1.es" method="POST">
+      <label for="app-email">¿Quieres que te avisemos cuando esté preparada? Déjanos tu email y te lo contamos:</label>
+      <input type="email" id="app-email" name="email" placeholder="tu correo electrónico" required>
+      <button type="submit" id="btnAviso">🔔 Avísame por email</button>
+      <input type="hidden" name="_subject" value="AFEC1: avísame cuando la app esté lista">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="text" name="_honey" style="display:none">
+    </form>
+    <p class="nota">Solo usaremos tu correo para avisarte de que la app ya está disponible. Nada de publicidad. Si quieres, puedes pedirnos que lo borremos cuando quieras (<a href="../privacidad.html">privacidad</a>).</p>
+    <div class="aviso-ok" id="avisoOk"></div>
+    <div class="aviso-error" id="avisoError"></div>
+    <a class="volver" href="../index.html">← Volver a la web</a>
   </div>
+<script>
+(function () {
+  var form = document.getElementById('formAviso');
+  var btn = document.getElementById('btnAviso');
+  var ok = document.getElementById('avisoOk');
+  var err = document.getElementById('avisoError');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    err.style.display = 'none';
+    ok.style.display = 'none';
+    var campoEmail = document.getElementById('app-email');
+    var email = campoEmail.value.trim();
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+    var datos = {
+      email: email,
+      _subject: 'AFEC1: avísame cuando la app esté lista',
+      _captcha: 'false',
+      _honey: ''
+    };
+    var control = new AbortController();
+    var temporizador = setTimeout(function () { control.abort(); }, 180000);
+    fetch('https://formsubmit.co/ajax/info@afec1.es', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(datos),
+      signal: control.signal
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (respuesta) {
+      clearTimeout(temporizador);
+      if (respuesta && respuesta.success === 'true') {
+        form.style.display = 'none';
+        ok.textContent = '¡Listo! Te avisaremos en ' + email + ' en cuanto la app esté disponible. 🌱';
+        ok.style.display = 'block';
+      } else {
+        fallo();
+      }
+    })
+    .catch(function () { clearTimeout(temporizador); fallo(); });
+    function fallo() {
+      btn.disabled = false;
+      btn.textContent = '🔔 Avísame por email';
+      err.innerHTML = 'No se ha podido enviar ahora mismo. Escríbenos a <a href="mailto:info@afec1.es?subject=Av%C3%ADsame%20cuando%20la%20app%20est%C3%A9%20lista">info@afec1.es</a> con el asunto «Avísame cuando la app esté lista» y te apuntamos a mano.';
+      err.style.display = 'block';
+    }
+  });
+})();
+</script>
 </body>
 </html>
