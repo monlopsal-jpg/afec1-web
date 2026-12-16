@@ -1162,29 +1162,42 @@
         _captcha: 'false',
         _honey: ''
       };
-      var controlador = new AbortController();
-      var reloj = setTimeout(function () { controlador.abort(); }, 180000);
-      fetch('https://formsubmit.co/ajax/info@afec1.es', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(datos),
-        signal: controlador.signal
-      }).then(function (r) { return r.json(); }).then(function (j) {
-        clearTimeout(reloj);
-        if (j && j.success === 'true') { window.location.href = 'gracias.html'; return; }
-        throw new Error(j && j.message ? j.message : 'fallo');
-      }).catch(function () {
-        clearTimeout(reloj);
-        if (btn) { btn.disabled = false; btn.textContent = textoBtn; }
-        var err = document.getElementById('contactoError');
-        if (!err) {
-          err = document.createElement('p');
-          err.id = 'contactoError';
-          err.className = 'contacto-error';
-          form.appendChild(err);
-        }
-        err.innerHTML = 'No se pudo enviar (puede ser un corte momentáneo). Inténtalo de nuevo o escríbenos a <a href="mailto:info@afec1.es">info@afec1.es</a>.';
-      });
+      // Plan B (16-12-26): FormSubmit va lento/fallando (hasta 83 s o «success false»).
+      // 1er intento -> reintento automatico a los 2,5 s; si falla tambien ->
+      // boton que abre el correo del visitante con su mensaje YA ESCRITO.
+      var enviando = function (intento) {
+        if (btn) { btn.disabled = true; btn.textContent = intento === 1 ? 'Enviando…' : 'Reintentando…'; }
+        var controlador = new AbortController();
+        var reloj = setTimeout(function () { controlador.abort(); }, 120000);
+        fetch('https://formsubmit.co/ajax/info@afec1.es', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(datos),
+          signal: controlador.signal
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          clearTimeout(reloj);
+          if (j && j.success === 'true') { window.location.href = 'gracias.html'; return; }
+          throw new Error(j && j.message ? j.message : 'fallo');
+        }).catch(function () {
+          clearTimeout(reloj);
+          if (intento < 2) {
+            setTimeout(function () { enviando(2); }, 2500);
+            return;
+          }
+          if (btn) { btn.disabled = false; btn.textContent = textoBtn; }
+          var err = document.getElementById('contactoError');
+          if (!err) {
+            err = document.createElement('p');
+            err.id = 'contactoError';
+            err.className = 'contacto-error';
+            form.appendChild(err);
+          }
+          var asunto = encodeURIComponent('Nuevo mensaje desde la web afec1.es');
+          var cuerpo = encodeURIComponent('Nombre: ' + datos.nombre + '\nCorreo: ' + datos.email + '\n\n' + datos.mensaje);
+          err.innerHTML = 'No se pudo enviar (el servidor de correo va lento ahora mismo). <a class="btn btn-primary" style="display:inline-block;margin-top:8px" href="mailto:info@afec1.es?subject=' + asunto + '&body=' + cuerpo + '">Abrir tu correo con el mensaje ya escrito</a>';
+        });
+      };
+      enviando(1);
     });
   })();
 </script>
