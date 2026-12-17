@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prueba de la clave del formulario — AFEC1</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background:#f4f7f4; color:#12241a; display:flex; justify-content:center; padding:40px 16px; margin:0; }
+  .tarjeta { background:#fff; border-radius:16px; box-shadow:0 4px 24px rgba(0,0,0,.08); max-width:480px; width:100%; padding:32px; text-align:center; }
+  h1 { font-size:22px; margin:0 0 12px; }
+  p { color:#5a6b62; font-size:15px; line-height:1.5; }
+  button { background:#1c7c54; color:#fff; border:none; border-radius:999px; padding:14px 28px; font-size:17px; font-weight:700; cursor:pointer; margin:16px 0; }
+  button:disabled { background:#9db8ac; }
+  #res { font-size:17px; font-weight:700; line-height:1.5; margin-top:8px; white-space:pre-wrap; }
+  .ok { color:#1c7c54; } .mal { color:#c0392b; }
+</style>
+</head>
+<body>
+<div class="tarjeta">
+  <h1>🧪 Prueba de la clave del formulario</h1>
+  <p>Este botón prueba si la clave de Web3Forms funciona de verdad, y si funciona te manda un correo de prueba a info@afec1.es.</p>
+  <button id="probar" onclick="probar()">Probar la clave</button>
+  <div id="res"></div>
+</div>
+<script>
+function probar() {
+  var b = document.getElementById('probar');
+  var r = document.getElementById('res');
+  b.disabled = true; r.textContent = 'Probando...'; r.className = '';
+  fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      access_key: 'KJBLKJB18057',
+      name: 'Prueba de clave AFEC1',
+      email: 'info@afec1.es',
+      subject: 'Prueba de clave Web3Forms (pagina de prueba)',
+      message: 'Si lees esto, la clave de Web3Forms FUNCIONA y el formulario se puede cambiar ya.'
+    })
+  }).then(function(x){ return x.json(); }).then(function(j){
+    if (j && j.success === true) {
+      r.textContent = 'CLAVE BUENA ✓ — te acaba de llegar un correo de prueba en info@afec1.es. Dile a la otra ventana que ya puede cambiar el formulario.';
+      r.className = 'ok';
+    } else {
+      r.textContent = 'CLAVE NO VÁLIDA ✗ — busca en el correo de info@afec1.es el email "Your Web3Forms Access Key" y copia el código LARGO con guiones.';
+      r.className = 'mal';
+    }
+    b.disabled = false;
+  }).catch(function(e){
+    r.textContent = 'No se pudo conectar (¿sin internet?). Prueba otra vez.';
+    b.disabled = false;
+  });
+}
+</script>
+</body>
+</html>
